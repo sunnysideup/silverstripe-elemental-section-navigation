@@ -2,6 +2,9 @@
 
 namespace Dynamic\Elements\Section\Elements;
 
+use SilverStripe\ORM\DataObject;
+use SilverStripe\Core\Validation\ValidationException;
+use SilverStripe\Model\List\SS_List;
 use DNADesign\Elemental\Models\BaseElement;
 use DNADesign\Elemental\Models\ElementalArea;
 use DNADesign\ElementalList\Model\ElementList;
@@ -34,8 +37,8 @@ class ElementSectionNavigation extends BaseElement
     private static $table_name = 'ElementSectionNavigation';
 
     /**
-     * @return null|\SilverStripe\ORM\DataObject
-     * @throws \SilverStripe\ORM\ValidationException
+     * @return null|DataObject
+     * @throws ValidationException
      */
     public function getPage()
     {
@@ -44,26 +47,25 @@ class ElementSectionNavigation extends BaseElement
         if ($area instanceof ElementalArea && $area->exists()) {
             if ($area->getOwnerPage() instanceof ElementList && $area->getOwnerPage()->exists()) {
                 return $area->getOwnerPage()->getPage();
-            } else {
-                return $area->getOwnerPage();
             }
+            return $area->getOwnerPage();
         }
         return parent::getPage();
     }
 
     /**
-     * @return bool|\SilverStripe\ORM\SS_List
+     * @return bool|SS_List
      */
     public function getSectionNavigation()
     {
         if ($page = $this->getPage()) {
             if ($page->Children()->Count() > 0) {
                 return $page->Children();
-            } elseif ($page->Parent()) {
-                return $page->Parent()->Children();
-            } else {
-                return false;
             }
+            if ($page->Parent()) {
+                return $page->Parent()->Children();
+            }
+            return false;
         }
 
         return false;
@@ -95,6 +97,6 @@ class ElementSectionNavigation extends BaseElement
      */
     public function getType()
     {
-        return _t(__CLASS__.'.BlockType', 'Section Navigation');
+        return _t(self::class.'.BlockType', 'Section Navigation');
     }
 }
